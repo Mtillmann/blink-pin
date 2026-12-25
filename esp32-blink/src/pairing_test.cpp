@@ -1,4 +1,4 @@
-// Plays the whole way with Web Bluetooth, together with web/pairing.html:
+// Plays the whole way with Web Bluetooth, together with pairing.html:
 // the LED blinks a random PIN until a device has paired with it, only then the protected message can be read.
 // The PIN is replaced as soon as a pairing has used it, so guessing does not help.
 // Hold the BOOT button for 2 seconds to forget all paired devices.

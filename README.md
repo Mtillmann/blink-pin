@@ -1,6 +1,6 @@
 # blink-pin
 
-**[Demo and explanation](https://mtillmann.github.io/blink-pin/web/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/web/pairing.html)**
+**[Demo and explanation](https://mtillmann.github.io/blink-pin/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/pairing.html)**
 
 A device without a display blinks a six-digit PIN with its LED, and a web component reads it with the camera.
 
@@ -12,9 +12,9 @@ It is made for pairing with Web Bluetooth: the PIN travels as light instead of o
 
 | Folder | Content |
 | --- | --- |
-| `web/blink-pin` | The web component `<blink-pin>`, no dependencies |
-| `web/index.html` | Explains how it works and shows all options, with a simulated device |
-| `web/pairing.html` | The whole way with a real device, needs the test firmware |
+| `blink-pin` | The web component `<blink-pin>`, no dependencies |
+| `index.html` | Explains how it works and shows all options, with a simulated device |
+| `pairing.html` | The whole way with a real device, needs the test firmware |
 | `esp32-blink/lib/blink_pin` | Small C library that turns a PIN into the blink pattern |
 | `esp32-blink` | Test firmware for the Waveshare ESP32-S3-LCD-1.47B |
 
@@ -42,7 +42,7 @@ npm install github:Mtillmann/blink-pin
 
 It works in every framework, including React. With server rendering, the server only skips the component, the browser then sets it up.
 
-Without a bundler, import `web/blink-pin/blink-pin.js` by its path. The camera and Web Bluetooth need HTTPS or localhost.
+Without a bundler, import `blink-pin/blink-pin.js` by its path. The camera and Web Bluetooth need HTTPS or localhost.
 
 | Attribute | Effect |
 | --- | --- |
@@ -79,7 +79,7 @@ Use a red, yellow, green or blue LED: the scanner does not see white, turquoise 
 The demo, at http://localhost:8123/:
 
 ```sh
-python3 web/serve.py
+python3 serve.py
 ```
 
 The whole way with a real device, using [PlatformIO](https://platformio.org):
@@ -118,4 +118,4 @@ The whole way works with an Android phone and the test firmware. Reflections of 
 
 ## License
 
-MIT, see [LICENSE](web/blink-pin/LICENSE)
+MIT, see [LICENSE](blink-pin/LICENSE)
