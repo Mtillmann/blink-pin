@@ -56,7 +56,7 @@ button { min-height: 48px; padding: 10px 20px; border: 2px dashed #111; border-r
 <p>Many small Bluetooth devices, like sensors, lamps or things you build yourself, have no display. So they cannot show a PIN, and are often paired without one or with a fixed one like 123456. Then anyone nearby could connect.</p>
 <p>But almost every device has an LED. With blink-pin it can make up a new PIN each time and blink it.</p>
 <p><b>This is called "out of band":</b> the secret does not travel over Bluetooth, where others could listen in, but a second way, here as light. Whoever wants to connect has to see the device.</p>
-<p><b>Not only for Bluetooth:</b> blink-pin was made for web apps that connect to devices with Web Bluetooth. But the component just reads six digits from an LED and hands them to your app. So you can use it for anything else, too, for example to set up a device over Wi-Fi or to prove that someone is standing in front of it.</p>
+<p><b>It also works without Bluetooth:</b> the component only reads six digits from a blinking LED and hands them to your app. What your app does with them is up to you.</p>
 <p>It has two parts:</p>
 </div>
 <ul class="parts">
@@ -196,39 +196,9 @@ void loop() {
 </ul>
 
 <script type="module">
-import { BIT_MS, encode } from './blink-pin/decoder.js';
 import { BlinkPin } from './blink-pin/blink-pin.js';
-
-/** Film of a device that blinks a random PIN, in place of the camera. */
-function simulateDevice() {
-  const pin = Math.floor(Math.random() * 1e6), bits = encode(pin), start = performance.now() + 2000;
-  const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }), context = canvas.getContext('2d');
-  const draw = () => {
-    const bit = Math.floor((performance.now() - start) / BIT_MS);
-    context.fillStyle = '#202020';
-    context.fillRect(0, 0, 640, 480);
-    context.fillStyle = '#383838';
-    context.fillRect(150, 130, 340, 190);
-    context.fillStyle = '#000';
-    context.fillRect(170, 150, 300, 110);
-    context.fillStyle = '#fff';
-    context.textAlign = 'center';
-    context.font = '700 64px monospace';
-    context.fillText(String(pin).padStart(6, '0'), 320, 227);
-    context.font = '22px sans-serif';
-    context.fillText('Simulated device', 320, 370);
-    // A short flash first, so that the scanner already knows the LED when the first round starts
-    const on = bit < 0 ? bit === -7 || bit === -6 : bits[bit % bits.length];
-    context.fillStyle = on ? '#3cf014' : '#181818';
-    context.beginPath();
-    context.arc(320, 291, 11, 0, Math.PI * 2);
-    context.fill();
-  };
-  draw();
-  const stream = canvas.captureStream(30), [track] = stream.getTracks();
-  const timer = setInterval(() => (track.readyState === 'ended' ? clearInterval(timer) : draw()), 1000 / 30);
-  return stream;
-}
+import { encode } from './blink-pin/decoder.js';
+import { simulateDevice } from './demo-device.js';
 
 // The picture of one round, made from the bits that a device really sends
 const EXAMPLE = 739214, bits = encode(EXAMPLE);

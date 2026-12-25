@@ -1,17 +1,14 @@
-// Blinks a fixed PIN in a loop with the RGB LED and shows it on the display.
+// Display and RGB LED of the Waveshare ESP32-S3-LCD-1.47B
+#pragma once
 #include <Arduino.h>
 #include <SPI.h>
-#include <blink_pin.h>
 
-constexpr uint32_t PIN_CODE = 739214;
 constexpr uint8_t LED_R = 255, LED_G = 160, LED_B = 0; // yellow: brighter than one color alone; the web app ignores white
 
 constexpr int LED = 38, MOSI_PIN = 45, SCLK_PIN = 40, CS = 42, DC = 41, RST = 39, BACKLIGHT = 46;
 constexpr int WIDTH = 320, HEIGHT = 172, OFFSET_Y = 34; // landscape
 
-blink_pin_t blink;
-
-void command(uint8_t code, std::initializer_list<uint8_t> data = {}) {
+inline void command(uint8_t code, std::initializer_list<uint8_t> data = {}) {
   digitalWrite(CS, LOW);
   digitalWrite(DC, LOW);
   SPI.transfer(code);
@@ -24,7 +21,7 @@ void command(uint8_t code, std::initializer_list<uint8_t> data = {}) {
   }
 }
 
-void fill(int x, int y, int w, int h, uint16_t color) {
+inline void fill(int x, int y, int w, int h, uint16_t color) {
   const int x2 = x + w - 1, y1 = y + OFFSET_Y, y2 = y1 + h - 1;
   command(0x2A, {uint8_t(x >> 8), uint8_t(x), uint8_t(x2 >> 8), uint8_t(x2)});
   command(0x2B, {uint8_t(y1 >> 8), uint8_t(y1), uint8_t(y2 >> 8), uint8_t(y2)});
@@ -34,7 +31,7 @@ void fill(int x, int y, int w, int h, uint16_t color) {
   digitalWrite(CS, HIGH);
 }
 
-void drawDigit(int digit, int x, int y) {
+inline void drawDigit(int digit, int x, int y) {
   static const uint8_t SEGMENTS[] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
   constexpr int W = 40, H = 88, T = 8;
   const int box[7][4] = {{0, 0, W, T}, {W - T, 0, T, H / 2}, {W - T, H / 2, T, H / 2}, {0, H - T, W, T},
@@ -44,7 +41,7 @@ void drawDigit(int digit, int x, int y) {
   }
 }
 
-void showPin(uint32_t pin) {
+inline void startDisplay() {
   for (int output : {CS, DC, RST, BACKLIGHT}) pinMode(output, OUTPUT);
   SPI.begin(SCLK_PIN, -1, MOSI_PIN, -1);
   SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
@@ -75,7 +72,6 @@ void showPin(uint32_t pin) {
   command(0xE1, {0xF0, 0x07, 0x0A, 0x0D, 0x0B, 0x07, 0x28, 0x33, 0x3E, 0x36, 0x14, 0x14, 0x29, 0x32});
   command(0x21);         // this panel needs inverted colors
   fill(0, 0, WIDTH, HEIGHT, 0);
-  for (int i = 5; i >= 0; i--, pin /= 10) drawDigit(pin % 10, 8 + i * 52 + (i > 2 ? 4 : 0), 42);
   command(0x29); // display on
   SPI.endTransaction();
   // Dimmed, to stay cool
@@ -84,23 +80,27 @@ void showPin(uint32_t pin) {
   ledcWrite(0, 50);
 }
 
-void setup() {
-  Serial.begin(115200);
-  showPin(PIN_CODE);
-  blink_pin_start(&blink, PIN_CODE, millis());
+// Six characters: digits, or "-" for a dash
+inline void showText(const char *text) {
+  SPI.beginTransaction(SPISettings(40000000, MSBFIRST, SPI_MODE0));
+  fill(0, 0, WIDTH, HEIGHT, 0);
+  for (int i = 0; i < 6; i++) {
+    const int x = 8 + i * 52 + (i > 2 ? 4 : 0);
+    if (text[i] == '-') fill(x, 82, 40, 8, 0xFFFF);
+    else drawDigit(text[i] - '0', x, 42);
+  }
+  SPI.endTransaction();
 }
 
-void loop() {
+inline void showPin(uint32_t pin) {
+  char text[7];
+  snprintf(text, sizeof text, "%06u", unsigned(pin));
+  showText(text);
+}
+
+// Only talks to the LED when something changes
+inline void setLed(bool on) {
   static bool wasOn = false;
-  const bool on = blink_pin_is_on(&blink, millis());
   if (on != wasOn) neopixelWrite(LED, on ? LED_R : 0, on ? LED_G : 0, on ? LED_B : 0);
   wasOn = on;
-  // Only answers when asked: unread output would fill the buffer and stop the blinking
-  if (Serial.available()) {
-    while (Serial.available()) Serial.read();
-    Serial.printf("%lu ms, %.0f C, %06u ", millis(), temperatureRead(), unsigned(PIN_CODE));
-    for (int i = BLINK_PIN_BITS - 1; i >= 0; i--) Serial.print(blink.round >> i & 1 ? '1' : '0');
-    Serial.println();
-  }
-  delay(10); // lets the processor sleep, to stay cool
 }
