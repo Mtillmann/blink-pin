@@ -48,7 +48,7 @@ digitalWrite(LED, blink_pin_is_on(&blink, millis()));    // again and again, at 
 - Web Bluetooth has no function to pair either. Reading a characteristic that needs encryption with MITM protection starts the pairing.
 - The device has to use the blinked PIN as its passkey, with the IO capability "display only", and must make up a new random PIN for every pairing, also after a failed one.
 - The device should blink before it is connected, so that the user can scan first and connect then. The pairing dialog would cover the scanner.
-- Use a red, yellow, green or blue LED. White, turquoise and purple light is not seen.
+- Use a red, yellow, green or blue LED. White, turquoise and purple light is not seen. Green or blue should work best, because the scanner needs less light for them than for red and yellow.
 - Camera and Web Bluetooth need HTTPS or localhost. Web Bluetooth exists in Chrome and other Chromium browsers, not in Safari or Firefox. The scanner itself does not need it.
 - On Linux with GNOME, Settings > Bluetooth has to be open while pairing, otherwise nothing asks for the PIN.
 - One round of the blink pattern takes 8.6 seconds, so a scan usually takes 9 to 18 seconds.

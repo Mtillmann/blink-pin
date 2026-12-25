@@ -74,7 +74,7 @@ blink_pin_start(&blink, pin, millis());            // once per PIN, 0 to 999999
 set_led(blink_pin_is_on(&blink, millis()));        // again and again, set_led is your own function
 ```
 
-Use a red, yellow, green or blue LED: the scanner does not see white, turquoise or purple light.
+Use a red, yellow, green or blue LED: the scanner does not see white, turquoise or purple light. Green or blue should work best, because the scanner needs less light for them than for red and yellow.
 
 **Make up a new random PIN for every pairing**, also after a failed one. A fixed PIN can be found out by trying. Blink exactly the PIN that the device uses for the pairing. A web page cannot fill in the system's pairing dialog, so the user pastes or types the PIN there.
 
