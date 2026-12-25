@@ -20,11 +20,14 @@ button { min-height: 48px; padding: 10px 22px; border: 2px solid #111; border-ra
 #message { font-size: 24px; font-weight: 700; }
 #problem { padding: 14px 16px; border-inline-start: 5px solid #111; background: #f0f0f0; }
 pre { margin: 0; padding: 14px; overflow-x: auto; border-radius: 8px; background: #f0f0f0; font: 14px/1.5 ui-monospace, monospace; }
+a { color: inherit; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 24px; }
 </style>
 </head>
 <body>
+<nav><a href="https://github.com/Mtillmann/blink-pin">Code on GitHub</a> <a href="./">Demo and explanation</a></nav>
 <h1>blink-pin test for the ESP32 firmware</h1>
-<p><b>This page only works with our test firmware</b> ("pairing" in the folder esp32-blink). It shows the blink-pin component built into a small app that goes the whole way: scan the PIN, connect, pair, read a protected message.</p>
+<p><b>This page only works with our test firmware</b> (<a href="https://github.com/Mtillmann/blink-pin/tree/main/esp32-blink">"pairing" in the folder esp32-blink</a>). It shows the blink-pin component built into a small app that goes the whole way: scan the PIN, connect, pair, read a protected message.</p>
 <ol>
 <li id="scan"><h2>1. Scan the PIN</h2><p>The device blinks its PIN all the time. Hold the LED in front of the camera.</p><blink-pin action-label="Copy and connect" debug></blink-pin><p id="pin" hidden></p></li>
 <li id="connect"><h2>2. Connect and pair</h2><p>Choose "blink-pin test". Then your system asks for the PIN: paste it or type it in.</p><p>On Linux with GNOME, keep Settings > Bluetooth open meanwhile, otherwise nothing asks for the PIN and the pairing fails.</p><button type="button">Connect</button></li>

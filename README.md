@@ -1,5 +1,7 @@
 # blink-pin
 
+**[Demo and explanation](https://mtillmann.github.io/blink-pin/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/pairing.html)**
+
 A device without a display blinks a six-digit PIN with its LED, and a web component reads it with the camera.
 
 **Made for devices without a display.** Secure pairing needs a PIN that the device shows to the user. Many small devices have no display for that, but almost all have an LED, so the LED shows the PIN instead.
@@ -11,17 +13,17 @@ It is made for pairing with Web Bluetooth: the PIN travels as light instead of o
 | Folder | Content |
 | --- | --- |
 | `web/blink-pin` | The web component `<blink-pin>`, no dependencies |
-| `web/demo.html` | Explains how it works and shows all options, with a simulated device |
+| `web/index.html` | Explains how it works and shows all options, with a simulated device |
 | `web/pairing.html` | The whole way with a real device, needs the test firmware |
 | `esp32-blink/lib/blink_pin` | Small C library that turns a PIN into the blink pattern |
 | `esp32-blink` | Test firmware for the Waveshare ESP32-S3-LCD-1.47B |
 
 ## Use it in a web app
 
-Install it from GitHub (replace the name with that of your repository):
+Install it from GitHub:
 
 ```sh
-npm install github:<user>/<repository>
+npm install github:Mtillmann/blink-pin
 ```
 
 ```html
@@ -74,7 +76,7 @@ Use a red, yellow, green or blue LED: the scanner does not see white, turquoise 
 
 ## Try it
 
-The demo, at http://localhost:8123/demo.html:
+The demo, at http://localhost:8123/:
 
 ```sh
 python3 web/serve.py

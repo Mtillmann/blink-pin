@@ -39,9 +39,11 @@ code { padding: 3px 8px; }
 pre { margin: 16px 0 0; padding: 18px; overflow-x: auto; }
 output { color: #444; font-size: 15px; }
 button { min-height: 48px; padding: 10px 20px; border: 2px dashed #111; border-radius: 99px; background: #fff; color: #111; font: inherit; cursor: pointer; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 24px; }
 </style>
 </head>
 <body>
+<nav><a href="https://github.com/Mtillmann/blink-pin">Code on GitHub</a> <a href="pairing.html">Pairing test with a real device</a></nav>
 <h1>blink-pin</h1>
 <p class="lead">Made for Web Bluetooth: pair a device that has no display. It blinks its PIN with an LED, and your web app reads it with the camera.</p>
 
@@ -60,7 +62,7 @@ button { min-height: 48px; padding: 10px 20px; border: 2px dashed #111; border-r
 <p>It has two parts:</p>
 </div>
 <ul class="parts">
-<li><h3>On the device</h3><p>A small C library that blinks the PIN. Tested on an ESP32-S3.</p><a href="#device">Use it on your device</a></li>
+<li><h3>On the device</h3><p>A small C library that blinks the PIN. Tested on an ESP32-S3.</p><a href="https://github.com/Mtillmann/blink-pin/tree/main/esp32-blink/lib/blink_pin">Get the library</a><a href="#device">Use it on your device</a></li>
 <li><h3>In the browser</h3><p>A web component that reads the PIN with the camera. No app to install.</p><a href="#app">Use it in your app</a></li>
 </ul>
 

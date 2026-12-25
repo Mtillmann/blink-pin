@@ -1,4 +1,4 @@
-"""Shows this folder at http://localhost:8123/demo.html, always with the newest files."""
+"""Shows this folder at http://localhost:8123/, always with the newest files."""
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
