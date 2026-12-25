@@ -80,8 +80,8 @@ button { min-height: 48px; padding: 10px 20px; border: 2px dashed #111; border-r
 </figure>
 
 <h2 id="device">Use it on your device</h2>
-<p>The library is plain C and only says when the LED has to be on. How you switch it is up to you. Use a colored LED, because the scanner ignores white light.</p>
-<p>For Bluetooth pairing, blink exactly the PIN that your device uses for this pairing. Otherwise the pairing dialog will not accept it.</p>
+<p>The library is plain C and only says when the LED has to be on. How you switch it is up to you. Use a red, yellow, green or blue LED: the scanner does not see white, turquoise or purple light.</p>
+<p>For Bluetooth pairing, make up a new random PIN for every pairing, and blink exactly the one that your device uses for it. Otherwise the pairing dialog will not accept it.</p>
 <pre>#include &lt;blink_pin.h&gt;
 
 blink_pin_t blink;

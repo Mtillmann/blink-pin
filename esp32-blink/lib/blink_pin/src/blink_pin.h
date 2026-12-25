@@ -6,7 +6,7 @@
 //   // then again and again, at least every 20 ms:
 //   digitalWrite(LED, blink_pin_is_on(&blink, millis()));
 //
-// Use a colored LED, the scanner ignores white light.
+// Use a red, yellow, green or blue LED: the scanner does not see white, turquoise or purple light.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

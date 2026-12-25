@@ -68,6 +68,9 @@ async function darken(track) {
   await track.applyConstraints({ ...constraintsFor(track.getSettings().deviceId), advanced: [{ [name]: min + (max - min) * 0.1 }] }).catch(console.warn);
 }
 
+// There are no elements on a server, but frameworks load the file there, too
+const Base = globalThis.HTMLElement ?? class {};
+
 /**
  * Button that opens a scanner for PINs blinked by an LED.
  * It only scans; what happens with the PIN is up to the page.
@@ -81,7 +84,7 @@ async function darken(track) {
  * Subclasses can replace openStream() to use another picture than the camera's.
  * With the attribute "debug" it also fires "debug" for every picture: what the detection sees, but no picture.
  */
-export class BlinkPin extends HTMLElement {
+export class BlinkPin extends Base {
   #parts = {};
   #analyze = null;
   #run = 0; // changes with every start and stop, so that older callbacks notice that they are outdated
@@ -174,7 +177,8 @@ export class BlinkPin extends HTMLElement {
       this.#analyze ??= createGpu(() => {
         // Phones may take the GPU away; only this component starts again, not the page
         this.#analyze = null;
-        if (this.#scanning) this.#start();
+        // A hidden page starts again when it is visible
+        if (this.#scanning && !document.hidden) this.#start();
       });
       const stream = await this.openStream();
       if (run !== this.#run) {
@@ -296,4 +300,4 @@ export class BlinkPin extends HTMLElement {
   }
 }
 
-customElements.define('blink-pin', BlinkPin);
+globalThis.customElements?.define('blink-pin', BlinkPin);

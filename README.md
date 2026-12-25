@@ -2,6 +2,8 @@
 
 A device without a display blinks a six-digit PIN with its LED, and a web component reads it with the camera.
 
+**Made for devices without a display.** Secure pairing needs a PIN that the device shows to the user. Many small devices have no display for that, but almost all have an LED, so the LED shows the PIN instead.
+
 It is made for pairing with Web Bluetooth: the PIN travels as light instead of over Bluetooth ("out of band"), so only someone who can see the device can pair with it. The component itself only reads six digits, so it also works for other things.
 
 ## Parts
@@ -36,6 +38,8 @@ npm install github:<user>/<repository>
 </script>
 ```
 
+It works in every framework, including React. With server rendering, the server only skips the component, the browser then sets it up.
+
 Without a bundler, import `web/blink-pin/blink-pin.js` by its path. The camera and Web Bluetooth need HTTPS or localhost.
 
 | Attribute | Effect |
@@ -64,7 +68,9 @@ blink_pin_start(&blink, pin, millis());            // once per PIN, 0 to 999999
 set_led(blink_pin_is_on(&blink, millis()));        // again and again, set_led is your own function
 ```
 
-For pairing, blink exactly the PIN that the device uses for it. A web page cannot fill in the system's pairing dialog, so the user pastes or types the PIN there.
+Use a red, yellow, green or blue LED: the scanner does not see white, turquoise or purple light.
+
+**Make up a new random PIN for every pairing**, also after a failed one. A fixed PIN can be found out by trying. Blink exactly the PIN that the device uses for the pairing. A web page cannot fill in the system's pairing dialog, so the user pastes or types the PIN there.
 
 ## Try it
 

@@ -105,7 +105,9 @@ scanner.addEventListener('action', ({ detail }) => {
 });
 // For looking into problems with the detection
 window.debugLog = [];
-scanner.addEventListener('debug', ({ detail }) => window.debugLog.push(detail));
+scanner.addEventListener('debug', ({ detail }) => {
+  if (window.debugLog.length < 10000) window.debugLog.push(detail);
+});
 show(1);
 </script>
 </body>
