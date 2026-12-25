@@ -1,6 +1,6 @@
 # blink-pin
 
-**[Demo and explanation](https://mtillmann.github.io/blink-pin/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/pairing.html)**
+**[Demo and explanation](https://mtillmann.github.io/blink-pin/web/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/web/pairing.html)**
 
 A device without a display blinks a six-digit PIN with its LED, and a web component reads it with the camera.
 
