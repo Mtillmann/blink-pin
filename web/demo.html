@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>blink-pin demo</title>
+<style>
+* { box-sizing: border-box; }
+body { max-width: 900px; margin: 0 auto; padding: 40px 20px 60px; background: #fff; color: #111; font: 17px/1.55 system-ui, sans-serif; }
+h1 { margin: 0 0 10px; font-size: clamp(38px, 7vw, 60px); line-height: 1.1; }
+h2 { margin: 56px 0 8px; font-size: 28px; line-height: 1.2; }
+h3 { margin: 0; font-size: 19px; line-height: 1.25; }
+p { margin: 0; }
+p + p { margin-top: 12px; }
+.text p { margin: 0; }
+.lead { font-size: 21px; }
+label { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border: 2px solid #111; border-radius: 12px; cursor: pointer; }
+input { flex: none; width: 24px; height: 24px; accent-color: #111; }
+ol { display: grid; gap: 10px; margin: 16px 0 28px; padding-inline-start: 24px; }
+#round { display: flex; gap: 10px; text-align: center; font-weight: 600; }
+#round > div { flex-basis: 0; }
+.bits { display: flex; gap: 2px; margin-bottom: 6px; }
+.bits i { flex: 1; height: 44px; border: 1px solid #999; border-radius: 3px; }
+.bits i.on { border-color: #111; background: #111; }
+.text { display: grid; gap: 12px; }
+.parts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.try { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 16px; }
+a { color: inherit; }
+.more { margin-top: 16px; }
+.note { margin-bottom: 28px; padding: 16px 18px; border-inline-start: 5px solid #111; background: #f0f0f0; }
+figure { margin: 0; }
+figcaption { margin-top: 10px; color: #444; font-size: 16px; }
+ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr)); gap: 16px; margin: 20px 0 0; padding: 0; list-style: none; }
+li { min-width: 0; }
+ul li { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px; border: 1px solid #ccc; border-radius: 14px; }
+ul p { flex: 1; font-size: 16px; }
+code, pre { border-radius: 6px; background: #f0f0f0; font: 14px/1.5 ui-monospace, monospace; }
+code { padding: 3px 8px; }
+pre { margin: 16px 0 0; padding: 18px; overflow-x: auto; }
+output { color: #444; font-size: 15px; }
+button { min-height: 48px; padding: 10px 20px; border: 2px dashed #111; border-radius: 99px; background: #fff; color: #111; font: inherit; cursor: pointer; }
+</style>
+</head>
+<body>
+<h1>blink-pin</h1>
+<p class="lead">Made for Web Bluetooth: pair a device that has no display. It blinks its PIN with an LED, and your web app reads it with the camera.</p>
+
+<h2>Try it</h2>
+<p>Turn off demo mode to scan a real device with your camera.</p>
+<label><input type="checkbox" id="demo" checked autocomplete="off"><span><b>Demo mode</b>: scan a simulated LED instead of using the camera. No device needed.</span></label>
+<div class="try"><demo-blink-pin debug></demo-blink-pin> <output>No PIN yet</output></div>
+<p class="more"><a href="#examples">See below for more examples</a></p>
+
+<h2>What is it for?</h2>
+<div class="text">
+<p>Many small Bluetooth devices, like sensors, lamps or things you build yourself, have no display. So they cannot show a PIN, and are often paired without one or with a fixed one like 123456. Then anyone nearby could connect.</p>
+<p>But almost every device has an LED. With blink-pin it can make up a new PIN each time and blink it.</p>
+<p><b>This is called "out of band":</b> the secret does not travel over Bluetooth, where others could listen in, but a second way, here as light. Whoever wants to connect has to see the device.</p>
+<p><b>Not only for Bluetooth:</b> blink-pin was made for web apps that connect to devices with Web Bluetooth. But the component just reads six digits from an LED and hands them to your app. So you can use it for anything else, too, for example to set up a device over Wi-Fi or to prove that someone is standing in front of it.</p>
+<p>It has two parts:</p>
+</div>
+<ul class="parts">
+<li><h3>On the device</h3><p>A small C library that blinks the PIN. Tested on an ESP32-S3.</p><a href="#device">Use it on your device</a></li>
+<li><h3>In the browser</h3><p>A web component that reads the PIN with the camera. No app to install.</p><a href="#app">Use it in your app</a></li>
+</ul>
+
+<h2>How it works</h2>
+<ol>
+<li>The device blinks a six-digit PIN with its LED, over and over. One round takes about 9 seconds.</li>
+<li>You open the scanner and point the camera at the LED. The pictures stay in your browser.</li>
+<li>The scanner waits for the start sequence, then reads the PIN bit by bit: LED on is 1, LED off is 0.</li>
+<li>The checksum shows whether everything was read correctly. If not, the scanner tries the next round.</li>
+<li>The scanner shows the PIN, and your app gets it, too. Only someone who can see the LED can know it.</li>
+<li>With Web Bluetooth: when your app connects, the pairing dialog of the operating system or browser asks for the PIN. You type or paste it there.</li>
+</ol>
+<p class="note"><b>Why do I have to enter the PIN myself?</b> With Web Bluetooth, the pairing dialog does not belong to the web page, and for security reasons a page cannot fill it in. That is why the PIN has to be shown, and why there is a Copy button. If you use blink-pin for something else, your app can use the PIN directly.</p>
+<figure>
+<div id="round" role="img" aria-label="One round: start sequence, PIN, checksum"></div>
+<figcaption>One round for the PIN 739214. Filled means the LED is on, each box lasts 0.2 seconds. The LED is on for six boxes in a row only at the start, because every fifth box after it is always off.</figcaption>
+</figure>
+
+<h2 id="device">Use it on your device</h2>
+<p>The library is plain C and only says when the LED has to be on. How you switch it is up to you. Use a colored LED, because the scanner ignores white light.</p>
+<p>For Bluetooth pairing, blink exactly the PIN that your device uses for this pairing. Otherwise the pairing dialog will not accept it.</p>
+<pre>#include &lt;blink_pin.h&gt;
+
+blink_pin_t blink;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  blink_pin_start(&amp;blink, pin, millis()); // pin: the six digits to blink
+}
+
+void loop() {
+  digitalWrite(LED, blink_pin_is_on(&amp;blink, millis()));
+  delay(10);
+}</pre>
+
+<h2 id="app">Use it in your app</h2>
+<p>Add the component and listen for its events:</p>
+<pre>&lt;script type="module" src="blink-pin/blink-pin.js"&gt;&lt;/script&gt;
+&lt;blink-pin action-label="Connect"&gt;&lt;/blink-pin&gt;
+
+&lt;script&gt;
+  const scanner = document.querySelector('blink-pin');
+  scanner.addEventListener('pin', (event) =&gt; console.log('PIN received', event.detail.pin));
+  scanner.addEventListener('action', (event) =&gt; {
+    scanner.close();
+    connect(event.detail.pin); // your own code
+  });
+&lt;/script&gt;</pre>
+<ul id="examples">
+<li>
+<h3>Show the PIN</h3>
+<code>&lt;blink-pin&gt;</code>
+<p>Stays open until you close it. Your app gets the event "pin".</p>
+<demo-blink-pin debug></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Hand over to your app</h3>
+<code>action-label="Connect"</code>
+<p>Adds a "Connect" button. On click, your app gets the event "action" with the PIN and runs its own code.</p>
+<demo-blink-pin debug action-label="Connect"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Close automatically</h3>
+<code>close()</code>
+<p>Your app gets the event "pin" and closes the scanner right away. It then has to show the PIN itself.</p>
+<demo-blink-pin debug id="closing"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Open with your own button</h3>
+<code>no-button, open()</code>
+<p>Any button in your app can open the scanner.</p>
+<demo-blink-pin debug id="custom" no-button></demo-blink-pin>
+<button type="button" data-scan>My own button</button>
+<output>No PIN yet</output>
+</li>
+</ul>
+
+<h2>Change the look</h2>
+<p>Attributes set the layout and theme. Without them, the scanner is centered and dark.</p>
+<ul>
+<li>
+<h3>Full screen</h3>
+<code>layout="fullscreen"</code>
+<p>Covers everything, good for phones.</p>
+<demo-blink-pin debug layout="fullscreen"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Bottom</h3>
+<code>layout="bottom"</code>
+<p>Attached to the bottom edge, across the full width.</p>
+<demo-blink-pin debug layout="bottom"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Top left</h3>
+<code>layout="top-left"</code>
+<p>Small, in the corner.</p>
+<demo-blink-pin debug layout="top-left"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Top right</h3>
+<code>layout="top-right"</code>
+<p>Small, in the corner.</p>
+<demo-blink-pin debug layout="top-right"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Bottom left</h3>
+<code>layout="bottom-left"</code>
+<p>Small, in the corner.</p>
+<demo-blink-pin debug layout="bottom-left"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Bottom right</h3>
+<code>layout="bottom-right"</code>
+<p>Small, in the corner.</p>
+<demo-blink-pin debug layout="bottom-right"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Light</h3>
+<code>theme="light"</code>
+<p>White instead of black. Works with every layout.</p>
+<demo-blink-pin debug theme="light"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+</ul>
+
+<script type="module">
+import { BIT_MS, encode } from './blink-pin/decoder.js';
+import { BlinkPin } from './blink-pin/blink-pin.js';
+
+/** Film of a device that blinks a random PIN, in place of the camera. */
+function simulateDevice() {
+  const pin = Math.floor(Math.random() * 1e6), bits = encode(pin), start = performance.now() + 2000;
+  const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }), context = canvas.getContext('2d');
+  const draw = () => {
+    const bit = Math.floor((performance.now() - start) / BIT_MS);
+    context.fillStyle = '#202020';
+    context.fillRect(0, 0, 640, 480);
+    context.fillStyle = '#383838';
+    context.fillRect(150, 130, 340, 190);
+    context.fillStyle = '#000';
+    context.fillRect(170, 150, 300, 110);
+    context.fillStyle = '#fff';
+    context.textAlign = 'center';
+    context.font = '700 64px monospace';
+    context.fillText(String(pin).padStart(6, '0'), 320, 227);
+    context.font = '22px sans-serif';
+    context.fillText('Simulated device', 320, 370);
+    // A short flash first, so that the scanner already knows the LED when the first round starts
+    const on = bit < 0 ? bit === -7 || bit === -6 : bits[bit % bits.length];
+    context.fillStyle = on ? '#3cf014' : '#181818';
+    context.beginPath();
+    context.arc(320, 291, 11, 0, Math.PI * 2);
+    context.fill();
+  };
+  draw();
+  const stream = canvas.captureStream(30), [track] = stream.getTracks();
+  const timer = setInterval(() => (track.readyState === 'ended' ? clearInterval(timer) : draw()), 1000 / 30);
+  return stream;
+}
+
+// The picture of one round, made from the bits that a device really sends
+const EXAMPLE = 739214, bits = encode(EXAMPLE);
+for (const [name, from, to] of [['Start', 0, 8], ['PIN', 8, 33], ['Checksum', 33, 43]]) {
+  const part = document.createElement('div'), row = document.createElement('div');
+  part.style.flexGrow = to - from;
+  row.className = 'bits';
+  row.append(...bits.slice(from, to).map((on) => Object.assign(document.createElement('i'), { className: on ? 'on' : '' })));
+  part.append(row, name);
+  document.querySelector('#round').append(part);
+}
+
+// Only this demo needs a class of its own, a real app uses <blink-pin>
+customElements.define('demo-blink-pin', class extends BlinkPin {
+  openStream() {
+    return document.querySelector('#demo').checked ? simulateDevice() : super.openStream();
+  }
+});
+
+// For finding errors: read it in the console with debugLog
+window.debugLog = [];
+for (const scanner of document.querySelectorAll('demo-blink-pin')) {
+  const output = scanner.parentElement.querySelector('output');
+  scanner.addEventListener('debug', ({ detail }) => {
+    if (window.debugLog.length < 10000) window.debugLog.push(detail);
+  });
+  scanner.addEventListener('pin', ({ detail }) => {
+    output.textContent = `PIN received: ${detail.pin}`;
+    if (scanner.id === 'closing') scanner.close();
+  });
+  // The click on the extra button from action-label. From here on it is up to the app
+  scanner.addEventListener('action', ({ detail }) => {
+    scanner.close();
+    output.textContent = `Event "action", PIN ${detail.pin}`;
+    alert(`Your app received the event "action" with PIN ${detail.pin}.\n\nThis is where it would run its own code, for example connect to the device.`);
+  });
+}
+for (const button of document.querySelectorAll('[data-scan]')) {
+  button.addEventListener('click', () => document.querySelector('#custom').open());
+}
+</script>
+</body>
+</html>
