@@ -144,7 +144,7 @@ void loop() {
 </ul>
 
 <h2>Change the look</h2>
-<p>Attributes set the layout and theme. Without them, the scanner is centered and dark.</p>
+<p>Attributes set the layout, theme and button text. Without them, the scanner is centered and dark.</p>
 <ul>
 <li>
 <h3>Full screen</h3>
@@ -193,6 +193,13 @@ void loop() {
 <code>theme="light"</code>
 <p>White instead of black. Works with every layout.</p>
 <demo-blink-pin debug theme="light"></demo-blink-pin>
+<output>No PIN yet</output>
+</li>
+<li>
+<h3>Your own button text</h3>
+<code>scan-label="PIN scannen"</code>
+<p>For example in another language.</p>
+<demo-blink-pin debug scan-label="PIN scannen"></demo-blink-pin>
 <output>No PIN yet</output>
 </li>
 </ul>

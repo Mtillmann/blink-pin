@@ -14,7 +14,7 @@ export interface BlinkPinEventMap extends HTMLElementEventMap {
 /**
  * <blink-pin>: button that opens a scanner for PINs blinked by an LED.
  *
- * Attributes: action-label (text of an extra button after the scan), no-button (hides the "Scan PIN" button),
+ * Attributes: scan-label (text of the button, "Scan PIN" without it), action-label (text of an extra button after the scan), no-button (hides the button that opens the scanner),
  * layout (fullscreen, bottom, top-left, top-right, bottom-left, bottom-right; centered without it), theme (light; dark without it).
  */
 export class BlinkPin extends HTMLElement {

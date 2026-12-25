@@ -21,6 +21,7 @@ Install: `npm install github:Mtillmann/blink-pin`, then `import 'blink-pin'`. It
 </script>
 ```
 
+- Attribute `scan-label`: text of the button that opens the scanner, "Scan PIN" without it. The texts inside the scanner are always English
 - Attribute `action-label`: text of an extra button that appears after the scan
 - Attribute `no-button`: hides the "Scan PIN" button, call `open()` instead
 - Attribute `layout`: `fullscreen`, `bottom`, `top-left`, `top-right`, `bottom-left`, `bottom-right`; centered without it

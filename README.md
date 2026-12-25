@@ -50,6 +50,7 @@ Without a bundler, import `blink-pin/blink-pin.js` by its path. The camera and W
 
 | Attribute | Effect |
 | --- | --- |
+| `scan-label="PIN scannen"` | Text of the button that opens the scanner, "Scan PIN" without it |
 | `action-label="Connect"` | Shows an additional button with this text after the scan |
 | `no-button` | Hides the "Scan PIN" button, for opening the scanner with `open()` |
 | `layout` | `fullscreen`, `bottom`, `top-left`, `top-right`, `bottom-left` or `bottom-right`; centered without it |

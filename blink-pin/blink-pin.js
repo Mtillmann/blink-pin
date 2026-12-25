@@ -79,6 +79,7 @@ const Base = globalThis.HTMLElement ?? class {};
  * Button that opens a scanner for PINs blinked by an LED.
  * It only scans; what happens with the PIN is up to the page.
  * Event "pin": a PIN was read, it is in detail.pin. The scanner stays open and shows it, unless the page calls close().
+ * Attribute "scan-label": text of the button that opens the scanner, "Scan PIN" without it.
  * Attribute "action-label": text of an extra button below the PIN, for example "Connect".
  * Event "action": that button was clicked, the PIN is in detail.pin. Counts as a click for the browser, so the page may open its Bluetooth dialog.
  * Attribute "layout": "fullscreen", "bottom", "top-left", "top-right", "bottom-left" or "bottom-right"; centered without it.
@@ -89,6 +90,7 @@ const Base = globalThis.HTMLElement ?? class {};
  * With the attribute "debug" it also fires "debug" for every picture: what the detection sees, but no picture.
  */
 export class BlinkPin extends Base {
+  static observedAttributes = ['scan-label'];
   #parts = {};
   #analyze = null;
   #run = 0; // changes with every start and stop, so that older callbacks notice that they are outdated
@@ -115,6 +117,12 @@ export class BlinkPin extends Base {
       this.#scanning = false;
       this.#stop();
     });
+  }
+
+  attributeChangedCallback(name, before, label) {
+    const { open, dialog } = this.#parts;
+    open.textContent = label || 'Scan PIN';
+    dialog.setAttribute('aria-label', open.textContent);
   }
 
   connectedCallback() {
