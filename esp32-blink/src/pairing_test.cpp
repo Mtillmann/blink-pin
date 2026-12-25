@@ -3,6 +3,7 @@
 // The PIN is replaced as soon as a pairing has used it, so guessing does not help.
 // Hold the BOOT button for 2 seconds to forget all paired devices.
 #include <BLEDevice.h>
+#include <esp_bt.h>
 #include <blink_pin.h>
 #include "board.h"
 
@@ -59,11 +60,23 @@ void startNewPin() {
   blink_pin_start(&blink, pin, millis());
 }
 
+// Lets the radio sleep between its short signals. Off by default in this framework, and then the chip gets hot.
+// BLEDevice::init() keeps a controller that is already running.
+void startRadio() {
+  esp_bt_controller_config_t config = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
+  config.sleep_mode = ESP_BT_SLEEP_MODE_1;
+  config.sleep_clock = ESP_BT_SLEEP_CLOCK_MAIN_XTAL;
+  esp_bt_controller_init(&config);
+  esp_bt_controller_enable(ESP_BT_MODE_BLE);
+  esp_bt_sleep_enable();
+}
+
 void setup() {
   Serial.begin(115200);
   pinMode(BOOT_BUTTON, INPUT_PULLUP);
   startDisplay();
 
+  startRadio();
   BLEDevice::init("blink-pin test");
   BLEDevice::setSecurityCallbacks(new Security());
   setParameter(ESP_BLE_SM_AUTHEN_REQ_MODE, ESP_LE_AUTH_REQ_SC_MITM_BOND);
@@ -81,6 +94,9 @@ void setup() {
   message->setValue("Hello from your ESP32!");
   service->start();
   BLEDevice::getAdvertising()->addServiceUUID(SERVICE);
+  // Every 200 to 250 ms is enough to be found quickly, in steps of 0.625 ms
+  BLEDevice::getAdvertising()->setMinInterval(320);
+  BLEDevice::getAdvertising()->setMaxInterval(400);
   BLEDevice::getAdvertising()->setScanResponse(true); // the name does not fit next to the UUID
   startNewPin();
   showPin(pin);
