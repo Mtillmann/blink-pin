@@ -29,7 +29,7 @@ dialog::backdrop { background: rgb(0 0 0 / 0.55); }
 :host([layout$="-left"]) dialog { margin-right: auto; }
 :host([layout$="-right"]) dialog { margin-left: auto; }
 .finder { --ratio: 1.7778; position: relative; flex: none; width: min(100%, (100vh - 305px) * var(--ratio)); aspect-ratio: var(--ratio); border-radius: 12px; overflow: hidden; background: #222; }
-video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .text p { margin: 0; min-height: 26px; }
 .step { font-weight: 700; font-size: 21px; }
 .detail { color: var(--soft); font-size: 16px; font-variant-numeric: tabular-nums; }
@@ -38,6 +38,10 @@ video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-
 .dots i.on { background: var(--front); }
 .pin { font: 700 clamp(48px, 17cqw, 112px)/1.1 ui-monospace, monospace; user-select: all; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+/* Phone held upright: a square part of the picture fits better */
+@media (orientation: portrait) and (max-width: 600px) {
+  .finder { width: min(100%, 100vh - 305px); aspect-ratio: 1; }
+}
 /* Phone on its side: camera on the left, everything else on the right */
 @media (max-height: 480px) and (min-width: 560px) {
   :host(:is([layout$="-left"], [layout$="-right"])) dialog { width: min(720px, 100% - 24px); }
@@ -215,7 +219,10 @@ export class BlinkPin extends Base {
       const width = Math.round(video.videoWidth * scale), height = Math.round(video.videoHeight * scale);
       analyze(video, width, height, false, leds, (result) => {
         if (run !== this.#run) return;
-        leds = track(findLeds(result), time, result.motion);
+        const view = this.#view(width, height);
+        // What is cut off on the screen does not count, or a light nobody sees could be read
+        const visible = findLeds(result).filter(({ x, y }) => Math.abs(x - width / 2) <= view.width / 2 && Math.abs(y - height / 2) <= view.height / 2);
+        leds = track(visible, time, result.motion);
         // The LED that got furthest; the largest of several, because reflections are smaller
         const order = ['other', 'waiting', 'failed', 'receiving', 'done'];
         let best = { state: 'none' }, target;
@@ -229,7 +236,7 @@ export class BlinkPin extends Base {
         }
         if (best.pin) return this.#finish(best.pin);
         const sure = !['none', 'other'].includes(best.state);
-        this.#mark(sure ? [target] : leds.filter((led) => time - led.time < 1500), sure, width, height);
+        this.#mark(sure ? [target] : leds.filter((led) => time - led.time < 1500), sure ? best.received ?? 0 : null, view, width, height);
         this.#showProgress(best.received ?? 0);
         this.#say(...this.#describe(best));
       });
@@ -264,28 +271,50 @@ export class BlinkPin extends Base {
     [...this.#parts.dots.children].forEach((dot, i) => dot.classList.toggle('on', i < received));
   }
 
-  /** Ring around the LED that is being read, or dashed rings with question marks around lights that may be it. */
-  #mark(leds, sure, width, height) {
-    const { canvas } = this.#parts, context = canvas.getContext('2d');
+  /** The part of the picture that is on the screen, and how many of its pixels one px on the screen is. */
+  #view(width, height) {
+    const { clientWidth, clientHeight } = this.#parts.finder;
+    const unit = Math.min(width / clientWidth, height / clientHeight);
+    return { unit, width: clientWidth * unit, height: clientHeight * unit };
+  }
+
+  /**
+   * Ring around the LED that is being read, with one segment per bit that fills up when the bit is there.
+   * received: null if it is not sure yet, then dashed rings with question marks around all lights that may be it.
+   */
+  #mark(leds, received, view, width, height) {
+    const { canvas } = this.#parts, context = canvas.getContext('2d'), { unit } = view;
     if (canvas.width !== width || canvas.height !== height) Object.assign(canvas, { width, height });
     context.clearRect(0, 0, width, height);
-    context.font = '700 34px system-ui, sans-serif';
+    context.font = `700 ${24 * unit}px system-ui, sans-serif`;
     context.textBaseline = 'middle';
-    context.setLineDash(sure ? [] : [10, 8]);
+    context.setLineDash(received === null ? [7 * unit, 6 * unit] : []);
+    const arc = (x, y, radius, from, to, color, line) => {
+      context.strokeStyle = color;
+      context.lineWidth = line * unit;
+      context.beginPath();
+      context.arc(x, y, radius, from, to);
+      context.stroke();
+    };
     for (const { x, y, pixels } of leds) {
-      const radius = 24 + Math.sqrt(pixels), left = x + radius + 40 > width;
-      context.textAlign = left ? 'right' : 'left';
-      for (const [color, line] of [['#000', 8], ['#fff', 4]]) {
-        context.strokeStyle = context.fillStyle = color;
-        context.lineWidth = line;
-        context.beginPath();
-        context.arc(x, y, radius, 0, Math.PI * 2);
-        context.stroke();
-        if (sure) continue;
-        const at = x + (left ? -1 : 1) * (radius + 8);
-        if (color === '#000') context.strokeText('?', at, y);
-        else context.fillText('?', at, y);
+      if (received !== null) {
+        const radius = 34 * unit + Math.sqrt(pixels), step = Math.PI * 2 / DATA_BITS;
+        arc(x, y, radius, 0, Math.PI * 2, 'rgb(0 0 0 / 0.75)', 12);
+        // Clockwise from the top
+        for (let i = 0; i < DATA_BITS; i++) {
+          const from = i * step - Math.PI / 2;
+          arc(x, y, radius, from + step * 0.14, from + step * 0.86, i < received ? '#fff' : 'rgb(255 255 255 / 0.35)', i < received ? 8 : 3);
+        }
+        continue;
       }
+      const radius = 18 * unit + Math.sqrt(pixels), left = x + radius + 30 * unit > (width + view.width) / 2;
+      const at = x + (left ? -1 : 1) * (radius + 6 * unit);
+      context.textAlign = left ? 'right' : 'left';
+      arc(x, y, radius, 0, Math.PI * 2, '#000', 6);
+      context.strokeText('?', at, y);
+      arc(x, y, radius, 0, Math.PI * 2, '#fff', 3);
+      context.fillStyle = '#fff';
+      context.fillText('?', at, y);
     }
   }
 
