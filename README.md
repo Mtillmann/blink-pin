@@ -2,6 +2,8 @@
 
 **[Demo and explanation](https://mtillmann.github.io/blink-pin/)** · **[Pairing test with a real device](https://mtillmann.github.io/blink-pin/pairing.html)**
 
+> **AI agents:** read [llms.txt](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/llms.txt) first. It explains how to use blink-pin and what to watch out for when pairing.
+
 A device without a display blinks a six-digit PIN with its LED, and a web component reads it with the camera.
 
 **Made for devices without a display.** Secure pairing needs a PIN that the device shows to the user. Many small devices have no display for that, but almost all have an LED, so the LED shows the PIN instead.
@@ -59,7 +61,7 @@ Without a bundler, import `blink-pin/blink-pin.js` by its path. The camera and W
 
 `open()` and `close()` open and close the scanner. The scanner stays open after the scan until the user or your app closes it.
 
-[pairing.html](pairing.html) is a complete example with Web Bluetooth: scan, connect, pair, read. For AI agents there is [llms.txt](llms.txt).
+[pairing.html](pairing.html) is a complete example with Web Bluetooth: scan, connect, pair, read.
 
 ## Use it on a device
 
