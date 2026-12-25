@@ -5,7 +5,8 @@
   "license": "MIT",
   "private": true,
   "type": "module",
-  "exports": "./blink-pin/blink-pin.js",
-  "files": ["blink-pin", "!blink-pin/*.test.js"],
+  "types": "./blink-pin/blink-pin.d.ts",
+  "exports": { "types": "./blink-pin/blink-pin.d.ts", "default": "./blink-pin/blink-pin.js" },
+  "files": ["blink-pin", "llms.txt", "!blink-pin/*.test.js"],
   "scripts": { "test": "node --test blink-pin/decoder.test.js" }
 }

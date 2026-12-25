@@ -59,6 +59,8 @@ Without a bundler, import `blink-pin/blink-pin.js` by its path. The camera and W
 
 `open()` and `close()` open and close the scanner. The scanner stays open after the scan until the user or your app closes it.
 
+[pairing.html](pairing.html) is a complete example with Web Bluetooth: scan, connect, pair, read. For AI agents there is [llms.txt](llms.txt).
+
 ## Use it on a device
 
 ```c

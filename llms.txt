@@ -1,0 +1,63 @@
+# blink-pin
+
+> A device without a display blinks a six-digit PIN with its LED, and the web component `<blink-pin>` reads it with the camera. Made for pairing with Web Bluetooth: the PIN travels as light ("out of band"), so only someone who can see the device can pair with it.
+
+Two parts: a web component (plain JavaScript, no dependencies, no build step) and a small C library for the device that says when the LED has to be on.
+
+## Use the web component
+
+Install: `npm install github:Mtillmann/blink-pin`, then `import 'blink-pin'`. It is not on npm. Without a bundler, load `blink-pin/blink-pin.js` as a module; it needs the other files of that folder.
+
+```html
+<blink-pin action-label="Connect"></blink-pin>
+<script type="module">
+  import 'blink-pin';
+  const scanner = document.querySelector('blink-pin');
+  scanner.addEventListener('pin', (event) => console.log(event.detail.pin)); // "004217"
+  scanner.addEventListener('action', (event) => {
+    scanner.close();
+    connect(event.detail.pin); // your own code
+  });
+</script>
+```
+
+- Attribute `action-label`: text of an extra button that appears after the scan
+- Attribute `no-button`: hides the "Scan PIN" button, call `open()` instead
+- Attribute `layout`: `fullscreen`, `bottom`, `top-left`, `top-right`, `bottom-left`, `bottom-right`; centered without it
+- Attribute `theme="light"`: dark without it
+- Event `pin`: a PIN was read. `event.detail.pin` is a string of six digits, keep the leading zeros
+- Event `action`: the extra button was clicked, with the same detail. It counts as a user click, so `navigator.bluetooth.requestDevice()` may be called in it, but right away, before any longer `await`
+- Methods `open()` and `close()`. The scanner stays open after the scan until your code calls `close()` or the user closes it
+- The events do not bubble: listen on the element itself
+- The look can only be changed with the attributes above. The shadow root is closed and ignores the CSS of the page; to place the button, style an element around it
+
+## Use the C library
+
+Copy `esp32-blink/lib/blink_pin` into the project. It works with every LED and every platform.
+
+```c
+#include <blink_pin.h>
+blink_pin_t blink;
+blink_pin_start(&blink, pin, millis());                  // once per PIN, 0 to 999999
+digitalWrite(LED, blink_pin_is_on(&blink, millis()));    // again and again, at least every 20 ms
+```
+
+## What to know about pairing
+
+- A web page cannot fill in the pairing dialog of the system, and Web Bluetooth has no function to pass a PIN. Show the PIN or copy it, the user enters it in the dialog.
+- Web Bluetooth has no function to pair either. Reading a characteristic that needs encryption with MITM protection starts the pairing.
+- The device has to use the blinked PIN as its passkey, with the IO capability "display only", and must make up a new random PIN for every pairing, also after a failed one.
+- The device should blink before it is connected, so that the user can scan first and connect then. The pairing dialog would cover the scanner.
+- Use a red, yellow, green or blue LED. White, turquoise and purple light is not seen.
+- Camera and Web Bluetooth need HTTPS or localhost. Web Bluetooth exists in Chrome and other Chromium browsers, not in Safari or Firefox. The scanner itself does not need it.
+- On Linux with GNOME, Settings > Bluetooth has to be open while pairing, otherwise nothing asks for the PIN.
+- One round of the blink pattern takes 8.6 seconds, so a scan usually takes 9 to 18 seconds.
+
+## Files
+
+- [pairing.html](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/pairing.html): complete example of a web app: scan, connect, pair, read a protected value
+- [pairing_test.cpp](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/esp32-blink/src/pairing_test.cpp): complete example of a device, the firmware for that page (ESP32-S3, Arduino)
+- [README.md](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/README.md): overview, blink pattern, how to run everything
+- [blink-pin.js](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/blink-pin/blink-pin.js): the component
+- [blink-pin.d.ts](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/blink-pin/blink-pin.d.ts): its types
+- [blink_pin.h](https://raw.githubusercontent.com/Mtillmann/blink-pin/main/esp32-blink/lib/blink_pin/src/blink_pin.h): the C library
