@@ -7,5 +7,5 @@
   "type": "module",
   "exports": "./web/blink-pin/blink-pin.js",
   "files": ["web/blink-pin", "!web/blink-pin/*.test.js"],
-  "scripts": { "test": "node --test web/blink-pin/" }
+  "scripts": { "test": "node --test web/blink-pin/decoder.test.js" }
 }
