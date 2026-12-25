@@ -32,6 +32,8 @@ npm install github:Mtillmann/blink-pin
 <blink-pin action-label="Connect"></blink-pin>
 <script type="module">
   import 'blink-pin';
+  // Without npm: copy the folder blink-pin into your project and use its path instead
+  // import './blink-pin/blink-pin.js';
 
   const scanner = document.querySelector('blink-pin');
   scanner.addEventListener('pin', (event) => console.log('PIN read:', event.detail.pin));
